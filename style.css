@@ -163,3 +163,40 @@ footer {
     padding: 60px 7%;
   }
 }
+.product-controls {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 30px auto;
+  max-width: 650px;
+}
+
+.product-controls input,
+.product-controls select {
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 15px;
+  outline: none;
+}
+
+.product-controls input {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-controls input:focus,
+.product-controls select:focus {
+  border-color: #a44b70;
+}
+
+@media (max-width: 600px) {
+  .product-controls {
+    flex-direction: column;
+  }
+
+  .product-controls input,
+  .product-controls select {
+    width: 100%;
+  }
+}

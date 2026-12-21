@@ -33,10 +33,26 @@
     </section>
 
     <section class="products" id="products">
-      <h2>Featured Products</h2>
-      <p>Discover our collection.</p>
-      <div class="product-grid" id="product-grid"></div>
-    </section>
+  <h2>Featured Products</h2>
+  <p>Discover our collection.</p>
+
+  <div class="product-controls">
+    <input
+      type="text"
+      id="search-input"
+      placeholder="Search for products..."
+    >
+
+    <select id="category-filter">
+      <option value="all">All Categories</option>
+      <option value="Fashion">Fashion</option>
+      <option value="Shoes">Shoes</option>
+      <option value="Accessories">Accessories</option>
+    </select>
+  </div>
+
+  <div class="product-grid" id="product-grid"></div>
+</section>
 
     <section class="about" id="about">
       <h2>About OpenStore</h2>

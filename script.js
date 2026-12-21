@@ -35,23 +35,58 @@ let cart = JSON.parse(localStorage.getItem("openstore-cart") || "[]");
 
 // Display products
 const productGrid = document.getElementById("product-grid");
+const searchInput = document.getElementById("search-input");
+const categoryFilter = document.getElementById("category-filter");
 
-products.forEach(product => {
-  const card = document.createElement("div");
-  card.className = "product-card";
+function displayProducts(productList) {
+  productGrid.innerHTML = "";
 
-  card.innerHTML = `
-    <img src="${product.image}" alt="${product.name}">
-    <h3>${product.name}</h3>
-    <p>${product.category}</p>
-    <strong>$${product.price.toFixed(2)}</strong>
-    <button onclick="addToCart(${product.id})">
-      Add to cart
-    </button>
-  `;
+  if (productList.length === 0) {
+    productGrid.innerHTML = "<p>No products found.</p>";
+    return;
+  }
 
-  productGrid.appendChild(card);
-});
+  productList.forEach(product => {
+    const card = document.createElement("div");
+    card.className = "product-card";
+
+    card.innerHTML = `
+      <img src="${product.image}" alt="${product.name}">
+      <h3>${product.name}</h3>
+      <p>${product.category}</p>
+      <strong>$${product.price.toFixed(2)}</strong>
+      <button onclick="addToCart(${product.id})">
+        Add to cart
+      </button>
+    `;
+
+    productGrid.appendChild(card);
+  });
+}
+
+function filterProducts() {
+  const searchTerm = searchInput.value.toLowerCase();
+  const selectedCategory = categoryFilter.value;
+
+  const filteredProducts = products.filter(product => {
+    const matchesSearch =
+      product.name.toLowerCase().includes(searchTerm);
+
+    const matchesCategory =
+      selectedCategory === "all" ||
+      product.category === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  displayProducts(filteredProducts);
+}
+
+searchInput.addEventListener("input", filterProducts);
+categoryFilter.addEventListener("change", filterProducts);
+
+// Show all products initially
+displayProducts(products);
 
 // Save cart
 function saveCart() {
