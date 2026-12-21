@@ -5,6 +5,7 @@ const products = [
     name: "Classic Wristwatch",
     price: 45,
     category: "Accessories",
+    description: "A stylish classic wristwatch designed for everyday wear. Perfect for casual and formal occasions.",
     image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"
   },
   {
@@ -12,6 +13,7 @@ const products = [
     name: "Leather Handbag",
     price: 65,
     category: "Fashion",
+    description: "A stylish bag for classy women.",
     image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500"
   },
   {
@@ -19,6 +21,7 @@ const products = [
     name: "Modern Sneakers",
     price: 80,
     category: "Shoes",
+    description:"A comfortable sports shoe perfect for running also suitable for everyday activities.",
     image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
   },
   {
@@ -26,6 +29,7 @@ const products = [
     name: "Sunglasses",
     price: 25,
     category: "Accessories",
+    description: "Sunglasses perfect for the summer.",
     image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=500"
   }
 ];
@@ -51,14 +55,19 @@ function displayProducts(productList) {
     card.className = "product-card";
 
     card.innerHTML = `
-      <img src="${product.image}" alt="${product.name}">
-      <h3>${product.name}</h3>
-      <p>${product.category}</p>
-      <strong>$${product.price.toFixed(2)}</strong>
-      <button onclick="addToCart(${product.id})">
-        Add to cart
-      </button>
-    `;
+  <img src="${product.image}" alt="${product.name}">
+  <h3>${product.name}</h3>
+  <p>${product.category}</p>
+  <strong>$${product.price.toFixed(2)}</strong>
+
+  <button onclick="showProductDetails(${product.id})">
+    View details
+  </button>
+
+  <button onclick="addToCart(${product.id})">
+    Add to cart
+  </button>
+`;
 
     productGrid.appendChild(card);
   });
@@ -286,3 +295,118 @@ document.head.appendChild(cartStyles);
 
 // Restore cart count on page load
 updateCart();
+// Product details window
+function showProductDetails(productId) {
+  const product = products.find(item => item.id === productId);
+
+  if (!product) return;
+
+  let modal = document.getElementById("product-modal");
+
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "product-modal";
+    document.body.appendChild(modal);
+  }
+
+  modal.innerHTML = `
+    <div class="product-details">
+      <button class="close-product" onclick="closeProductDetails()">×</button>
+
+      <img src="${product.image}" alt="${product.name}">
+
+      <p>${product.category}</p>
+      <h2>${product.name}</h2>
+
+      <h3>$${product.price.toFixed(2)}</h3>
+
+      <p>${product.description || "No description available."}</p>
+
+      <button onclick="addToCart(${product.id}); closeProductDetails();">
+        Add to Cart
+      </button>
+    </div>
+  `;
+
+  modal.style.display = "flex";
+}
+
+function closeProductDetails() {
+  const modal = document.getElementById("product-modal");
+
+  if (modal) {
+    modal.style.display = "none";
+  }
+}
+
+// Product details styling
+const productModalStyles = document.createElement("style");
+
+productModalStyles.textContent = `
+  #product-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .product-details {
+    background: white;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 30px;
+    border-radius: 12px;
+    position: relative;
+    text-align: center;
+  }
+
+  .product-details img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+
+  .product-details h2 {
+    margin: 12px 0;
+  }
+
+  .product-details h3 {
+    color: #a44b70;
+    margin: 15px 0;
+  }
+
+  .product-details p {
+    line-height: 1.7;
+  }
+
+  .product-details button:not(.close-product) {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 6px;
+    background: #a44b70;
+    color: white;
+    cursor: pointer;
+  }
+
+  .close-product {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    background: white;
+    border: none;
+    font-size: 30px;
+    cursor: pointer;
+  }
+`;
+
+document.head.appendChild(productModalStyles);
