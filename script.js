@@ -4,30 +4,36 @@ const products = [
     id: 1,
     name: "Classic Wristwatch",
     price: 45,
+    category: "Accessories",
     image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"
   },
   {
     id: 2,
     name: "Leather Handbag",
     price: 65,
+    category: "Fashion",
     image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500"
   },
   {
     id: 3,
     name: "Modern Sneakers",
     price: 80,
+    category: "Shoes",
     image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
   },
   {
     id: 4,
     name: "Sunglasses",
     price: 25,
+    category: "Accessories",
     image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=500"
   }
 ];
 
-let cart = [];
+// Load previously saved cart
+let cart = JSON.parse(localStorage.getItem("openstore-cart") || "[]");
 
+// Display products
 const productGrid = document.getElementById("product-grid");
 
 products.forEach(product => {
@@ -37,7 +43,8 @@ products.forEach(product => {
   card.innerHTML = `
     <img src="${product.image}" alt="${product.name}">
     <h3>${product.name}</h3>
-    <p>$${product.price.toFixed(2)}</p>
+    <p>${product.category}</p>
+    <strong>$${product.price.toFixed(2)}</strong>
     <button onclick="addToCart(${product.id})">
       Add to cart
     </button>
@@ -46,9 +53,24 @@ products.forEach(product => {
   productGrid.appendChild(card);
 });
 
+// Save cart
+function saveCart() {
+  localStorage.setItem("openstore-cart", JSON.stringify(cart));
+}
+
+// Update cart count
+function updateCart() {
+  const totalItems = cart.reduce(
+    (total, item) => total + item.quantity, 0
+  );
+
+  document.getElementById("cart-count").textContent = totalItems;
+  saveCart();
+}
+
+// Add product
 function addToCart(productId) {
   const product = products.find(item => item.id === productId);
-
   const existingItem = cart.find(item => item.id === productId);
 
   if (existingItem) {
@@ -60,27 +82,172 @@ function addToCart(productId) {
   updateCart();
 }
 
-function updateCart() {
-  const totalItems = cart.reduce(
-    (total, item) => total + item.quantity, 0
-  );
+// Change quantity
+function changeQuantity(productId, amount) {
+  const item = cart.find(item => item.id === productId);
 
-  document.getElementById("cart-count").textContent = totalItems;
+  if (!item) return;
+
+  item.quantity += amount;
+
+  if (item.quantity <= 0) {
+    cart = cart.filter(item => item.id !== productId);
+  }
+
+  updateCart();
+  showCart();
 }
 
+// Remove product
+function removeFromCart(productId) {
+  cart = cart.filter(item => item.id !== productId);
+  updateCart();
+  showCart();
+}
+
+// Create cart window
+function createCartWindow() {
+  let modal = document.getElementById("cart-modal");
+
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "cart-modal";
+
+    modal.innerHTML = `
+      <div class="cart-content">
+        <button class="close-cart" onclick="closeCart()">×</button>
+        <h2>Your Shopping Cart</h2>
+        <div id="cart-items"></div>
+        <div id="cart-total"></div>
+        <button class="checkout-button" onclick="checkout()">
+          Continue to checkout
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeCart();
+    });
+  }
+
+  return modal;
+}
+
+// Display cart
 function showCart() {
+  const modal = createCartWindow();
+  const itemsContainer = document.getElementById("cart-items");
+  const totalContainer = document.getElementById("cart-total");
+
+  modal.style.display = "flex";
+
   if (cart.length === 0) {
-    alert("Your shopping cart is empty.");
+    itemsContainer.innerHTML = "<p>Your cart is empty.</p>";
+    totalContainer.textContent = "";
     return;
   }
 
-  const summary = cart.map(item =>
-    `${item.name} x ${item.quantity} = $${(item.price * item.quantity).toFixed(2)}`
-  ).join("\n");
+  itemsContainer.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div>
+        <strong>${item.name}</strong>
+        <p>$${item.price.toFixed(2)} each</p>
+        <button onclick="changeQuantity(${item.id}, -1)">−</button>
+        <span>${item.quantity}</span>
+        <button onclick="changeQuantity(${item.id}, 1)">+</button>
+      </div>
+      <button onclick="removeFromCart(${item.id})">
+        Remove
+      </button>
+    </div>
+  `).join("");
 
   const total = cart.reduce(
     (sum, item) => sum + item.price * item.quantity, 0
   );
 
-  alert(`${summary}\n\nTotal: $${total.toFixed(2)}`);
+  totalContainer.innerHTML = `<h3>Total: $${total.toFixed(2)}</h3>`;
 }
+
+// Close cart
+function closeCart() {
+  document.getElementById("cart-modal").style.display = "none";
+}
+
+// Checkout placeholder
+function checkout() {
+  alert("Checkout functionality is coming soon!");
+}
+
+// Modal styling
+const cartStyles = document.createElement("style");
+
+cartStyles.textContent = `
+  #cart-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .cart-content {
+    background: white;
+    width: 100%;
+    max-width: 500px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 30px;
+    border-radius: 12px;
+    position: relative;
+  }
+
+  .close-cart {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    border: none;
+    background: none;
+    font-size: 28px;
+    cursor: pointer;
+  }
+
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 0;
+    border-bottom: 1px solid #eee;
+  }
+
+  .cart-item button {
+    padding: 7px 12px;
+    cursor: pointer;
+    margin: 5px;
+  }
+
+  #cart-total {
+    margin: 25px 0;
+  }
+
+  .checkout-button {
+    width: 100%;
+    padding: 14px;
+    background: #a44b70;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+`;
+
+document.head.appendChild(cartStyles);
+
+// Restore cart count on page load
+updateCart();
