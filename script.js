@@ -220,10 +220,204 @@ function closeCart() {
   document.getElementById("cart-modal").style.display = "none";
 }
 
-// Checkout placeholder
+
+// Checkout system
 function checkout() {
-  alert("Checkout functionality is coming soon!");
+  if (cart.length === 0) {
+    alert("Your cart is empty.");
+    return;
+  }
+
+  let modal = document.getElementById("checkout-modal");
+
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "checkout-modal";
+    document.body.appendChild(modal);
+  }
+
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity, 0
+  );
+
+  const orderItems = cart.map(item => `
+    <div class="checkout-item">
+      <span>${item.name} × ${item.quantity}</span>
+      <strong>$${(item.price * item.quantity).toFixed(2)}</strong>
+    </div>
+  `).join("");
+
+  modal.innerHTML = `
+    <div class="checkout-content">
+      <button class="close-checkout" onclick="closeCheckout()">×</button>
+
+      <h2>Secure Checkout</h2>
+      <p>Complete your details to continue.</p>
+
+      <form id="checkout-form" onsubmit="submitCheckout(event)">
+
+        <h3>Customer Information</h3>
+
+        <input type="text" name="fullname"
+          placeholder="Full name" required>
+
+        <input type="email" name="email"
+          placeholder="Email address" required>
+
+        <input type="tel" name="phone"
+          placeholder="Phone number" required>
+
+        <h3>Delivery Information</h3>
+
+        <input type="text" name="country"
+          placeholder="Country" required>
+
+        <input type="text" name="state"
+          placeholder="State" required>
+
+        <input type="text" name="city"
+          placeholder="City" required>
+
+        <textarea name="address"
+          placeholder="Full delivery address" required></textarea>
+
+        <h3>Your Order</h3>
+
+        <div class="checkout-order">
+          ${orderItems}
+        </div>
+
+        <div class="checkout-total">
+          <strong>Total</strong>
+          <strong>$${total.toFixed(2)}</strong>
+        </div>
+
+        <button type="submit" class="place-order-button">
+          Continue to Payment
+        </button>
+
+      </form>
+    </div>
+  `;
+
+  modal.style.display = "flex";
 }
+
+function closeCheckout() {
+  const modal = document.getElementById("checkout-modal");
+
+  if (modal) {
+    modal.style.display = "none";
+  }
+}
+
+function submitCheckout(event) {
+  event.preventDefault();
+
+  const form = document.getElementById("checkout-form");
+
+  if (!form.reportValidity()) return;
+
+  const customer = Object.fromEntries(
+    new FormData(form).entries()
+  );
+
+  console.log("Checkout customer details:", customer);
+
+  alert(
+    "Your checkout details have been collected. " +
+    "Payment integration is our next step!"
+  );
+}
+
+// Checkout styling
+const checkoutStyles = document.createElement("style");
+
+checkoutStyles.textContent = `
+  #checkout-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 3000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .checkout-content {
+    background: white;
+    width: 100%;
+    max-width: 550px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 30px;
+    border-radius: 12px;
+    position: relative;
+  }
+
+  .checkout-content h2 {
+    margin-bottom: 10px;
+  }
+
+  .checkout-content h3 {
+    margin: 25px 0 12px;
+  }
+
+  .checkout-content input,
+  .checkout-content textarea {
+    width: 100%;
+    padding: 13px;
+    margin: 7px 0;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 15px;
+  }
+
+  .checkout-content textarea {
+    min-height: 90px;
+    resize: vertical;
+  }
+
+  .checkout-item,
+  .checkout-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+  }
+
+  .checkout-total {
+    margin-top: 15px;
+    font-size: 19px;
+  }
+
+  .place-order-button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    background: #a44b70;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .close-checkout {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+  }
+`;
+
+document.head.appendChild(checkoutStyles);
+
 
 // Modal styling
 const cartStyles = document.createElement("style");
